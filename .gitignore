@@ -1,0 +1,23 @@
+# Local-only signing keys and signing artifacts (never commit)
+bin/*.keystore
+bin/*.jks
+*.idsig
+
+# Local build dependencies and caches
+build/pydeps/
+build/chrome_test_prof/
+build/chrome_backend_prof/
+build/classes/
+build/dex/
+build/res.zip
+build/unsigned.apk
+build/aligned.apk
+build/__pycache__/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+
+# Local environment / secrets
+.env
+backend/.env

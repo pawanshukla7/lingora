@@ -1,0 +1,36 @@
+# LINGORA AI — local/dev stack: FastAPI + PostgreSQL.
+# Usage:  cd backend && cp .env.example .env && docker compose up --build
+# Edit .env first (especially JWT_SECRET, ADMIN_PASSWORD, OPENAI_API_KEY).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lingora
+      POSTGRES_USER: lingora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lingora_local_dev_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lingora -d lingora"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Overrides DATABASE_URL from .env so the API reaches the db service.
+      DATABASE_URL: postgresql://lingora:${POSTGRES_PASSWORD:-lingora_local_dev_password}@db:5432/lingora
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
