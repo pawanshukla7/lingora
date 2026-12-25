@@ -518,6 +518,11 @@ function correctionCardHTML(rec, opts = {}) {
   const hindi = state().settings.hindi && issues.length ? issues.map(i => i.hindi).filter((v, idx, a) => a.indexOf(v) === idx).join(' ') : '';
   const practice = (issues[0] && issues[0].practice) || rec.corrected;
   const idAttr = rec.id ? ` data-cid="${esc(String(rec.id))}"` : '';
+  const actions = opts.actions === false ? '' : `<div class="cc-actions">
+      <button type="button" data-cc="hear" data-text="${esc(rec.corrected)}">🔊 Hear Correct</button>
+      <button type="button" class="fill" data-cc="repeat" data-text="${esc(practice)}">🗣️ Repeat After Me</button>
+      ${opts.dismiss !== false ? '<button type="button" data-cc="dismiss">✓ Got it</button>' : ''}
+    </div>`;
   return `<div class="correction-card"${idAttr}>
     <div class="cc-title">📝 Correction${rec.feedback ? ' · ' + esc(rec.feedback) : ''}</div>
     <div class="cc-row"><div class="lbl">Original Sentence</div><div class="orig">${esc(rec.original)}</div></div>
@@ -526,11 +531,7 @@ function correctionCardHTML(rec, opts = {}) {
     <div class="cc-row"><div class="lbl">Simple Explanation</div><div>${explain || '—'}</div></div>
     ${hindi ? `<div class="cc-row"><div class="lbl">Hindi Explanation</div><div class="hindi">${esc(hindi)}</div></div>` : ''}
     <div class="cc-row"><div class="lbl">Practice Sentence</div><div class="practice">${esc(practice)}</div></div>
-    <div class="cc-actions">
-      <button type="button" data-cc="hear" data-text="${esc(rec.corrected)}">🔊 Hear Correct</button>
-      <button type="button" class="fill" data-cc="repeat" data-text="${esc(practice)}">🗣️ Repeat After Me</button>
-      ${opts.dismiss !== false ? '<button type="button" data-cc="dismiss">✓ Got it</button>' : ''}
-    </div>
+    ${actions}
   </div>`;
 }
 

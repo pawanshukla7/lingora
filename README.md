@@ -11,12 +11,12 @@ This folder contains everything:
 | 1 | Installable, release-signed Android APK | `bin/LingoraAI-v1.0.1.apk` |
 | 2 | Android source (Java WebView shell + native TTS/STT bridge) | `app/src/main/java/ai/lingora/app/MainActivity.java` |
 | 3 | App UI/logic (HTML/CSS/JS single-page app) | `app/src/main/assets/{index.html,styles.css,app.js}` |
-| 4 | Modular JS sources (edit here, then rebuild `app.js`) | `build/js_parts/p1.js … p6.js` |
+| 4 | Modular JS sources (edit here, then rebuild `app.js`) | `build/js_parts/p1.js … p7.js` |
 | 5 | App manifest, icon, theme resources | `app/src/main/AndroidManifest.xml`, `app/src/main/res/` |
 | 6 | Reproducible APK build pipeline (no Gradle/Studio needed) | `build/build_apk.sh`, `build/zipalign.py` |
 | 7 | FastAPI backend source | `backend/app/*.py` |
 | 8 | PostgreSQL schema + seed DDL | `backend/schema.sql` |
-| 9 | App & backend tests (API, rule parity, LLM provider mock, UI E2E, voice-bridge simulation, live-app integration) | `backend/tests/`, `build/cdp_test.mjs`, `build/cdp_native_voice_test.mjs`, `build/cdp_backend_test.mjs`, `build/rule_test.cjs` |
+| 9 | App & backend tests (API, rule parity, LLM provider mock, UI E2E, voice-bridge simulation, Live Class E2E, live-app integration) | `backend/tests/`, `build/cdp_test.mjs`, `build/cdp_native_voice_test.mjs`, `build/cdp_live_test.mjs`, `build/cdp_backend_test.mjs`, `build/rule_test.cjs` |
 | 10 | Backend packaging & deploy files | `backend/requirements.txt`, `.env.example`, `Dockerfile`, `docker-compose.yml` |
 | 11 | Backend API & deployment documentation | `backend/README.md` |
 | 12 | Release signing keystore (kept local, never committed) | `bin/lingora-release.keystore` (git-ignored) |
@@ -53,6 +53,7 @@ If v1.0.1 still reports voice input unavailable, the phone has no speech-recogni
 * **Live Conversation** — teacher greets and asks level-appropriate questions; you speak (native SpeechRecognizer) or type. After **you finish**, the app shows the **Correction Card**:
   **Original Sentence · Correct Sentence · What Was Wrong · Simple Explanation · Practice Sentence** (+ Hindi explanation if enabled).
   Listen to the corrected sentence, repeat it aloud/typed for a word-match score, skip, or ask meaning ("What does *deadline* mean?"), request repeat ("Please repeat"), or say "bye" to wrap up. Session context (module, last prompt, level, turn count) is kept; ending shows a **Session Complete** summary saved to history.
+* **Live Class — Teacher on Camera** — a video-call style screen where your selected teacher appears on a camera stage with a speaking animation, live captions and a guided lesson board. Four lessons rotate daily (Introduce Yourself Confidently, Speak Clearly at Work, Keep a Conversation Going, Answer “Tell Me About Yourself”), each with 3 sentence patterns and step-by-step teaching → “your turn” → feedback. The teacher speaks with on-device TTS, listens to spoken answers via the mic or accepts typed answers, asks for a retry when an answer is too short, shows the full Correction Card for grammar mistakes (with an easy model sentence), awards practice minutes and ends with a class summary (answers, corrections, minutes, streak) plus **Back to Home / Next live topic / Review corrections**. Voice is muted/unmuted from the class controls, and the hardware Back button ends an active class safely instead of losing progress. Everything runs on-device; no video is streamed or uploaded.
 * **Grammar Correction** — type or speak any sentence for instant analysis (40+ rule patterns incl. `I am agree → I agree.`, `He don't know → He doesn't know.`, `I didn't went → I didn't go.`, `Myself Pawan → My name is Pawan.`, `I am having a doubt → I have a question.`, `I reached to office → I reached the office.`, `Today I am going office → Today I am going to the office.`), with recent correction history.
 * **Vocabulary** — 48 professional words with meaning, example, Hindi, status `new / learning / mastered`, search and status filters, pronunciation playback.
 * **Pronunciation Practice** — select/record a target sentence and read it aloud; get **word accuracy, pronunciation score, speaking speed (WPM), fluency score** and per-word hit/miss. These are **honest estimates computed from speech-recogniser word matching**, clearly labelled as estimates — ordinary ASR cannot do true phonetic analysis.
@@ -84,15 +85,18 @@ lingora/
 │       ├── assets/{index.html, styles.css, app.js}
 │       └── res/{mipmap-*/ic_launcher.png, values/strings.xml, values/styles.xml}
 ├── build/
-│   ├── js_parts/p1.js … p6.js    ← app.js sources, concatenated in order by the build
+│   ├── js_parts/p1.js … p7.js    ← app.js sources, concatenated in order by the build
 │   ├── build_apk.sh              ← full build+sign+verify pipeline
 │   ├── zipalign.py               ← pure-Python 4-byte alignment of STORED entries
 │   ├── rule_test.cjs             ← 40 grammar-rule unit cases (Node)
 │   ├── cdp_test.mjs              ← 78-check headless-Chromium E2E of the real assets
 │   ├── cdp_backend_test.mjs      ← 19-check live app ↔ backend integration
 │   ├── cdp_native_voice_test.mjs ← 17-check simulated Android bridge (speech/voice fix)
+│   ├── cdp_live_test.mjs         ← 66-check Live Class E2E (join, teach, answer, correction, summary)
+│   ├── cdp_live_shots.mjs        ← regenerates Live Class screenshots
 │   ├── cdp_shots.mjs             ← regenerates screenshots
 │   ├── shots/*.png               ← visual QA screenshots (light + dark)
+│   ├── live_shots/*.png          ← Live Class screenshots (light + dark)
 │   └── pydeps/                   ← backend runtime deps vendored on the build machine
 └── backend/
     ├── README.md                 ← full API reference & deployment guide
@@ -108,7 +112,7 @@ lingora/
 
 `MainActivity` is a single Android `Activity` that hosts a full-screen `WebView` loading `file:///android_asset/index.html`. A `@JavascriptInterface` bridge (`window.Android` / `window.LingoraNative` callbacks) exposes native **TextToSpeech** (`speak`, `stopSpeak`, teacher pitch/speed/accent, voice & `onDone` events back to JS for lip-sync/avatar animation) and **SpeechRecognizer** (`startListen`, `stopListen`, partial + final results, error/timeout/permission handling), plus vibration. Mic permission is requested only when the user taps the mic, with a clear denied-state message and type-instead fallback. No API keys or secrets exist in the APK.
 
-Everything else (screens, grammar rules, conversation engine, storage, progress) is in `assets/app.js`, assembled from `build/js_parts/p1.js … p6.js`.
+Everything else (screens, grammar rules, conversation engine, Live Class, storage, progress) is in `assets/app.js`, assembled from `build/js_parts/p1.js … p7.js`.
 
 ### Rebuild the APK
 
@@ -130,6 +134,7 @@ Output: `bin/LingoraAI-v1.0.1.apk`. `LINGORA_KS_PASS` is required: it is used to
 * Builds from a fresh clone generate their own new keystore (with the password you pass in `LINGORA_KS_PASS`) and therefore produce a differently signed APK.
 * Signatures verified on the delivered APK: APK Signature Scheme **v2** and **v3** (v1 JAR signing is not applied because minSdk ≥ 24; this is expected and valid).
 * Current APK: **v1.0.1** (versionCode 2), 107,434 bytes, SHA-256 `b3ddc0c6ac1f8027e799ccbe20aab5a0358e661999ba075b96c20520f27f750e`.
+* **Live Class source note:** the Live Class feature is included in `app/src/main/assets/{index.html,styles.css,app.js}` and `build/js_parts/p7.js`. Rebuild and sign the APK with the command above (providing `LINGORA_KS_PASS`) to package it into `bin/LingoraAI-v1.0.1.apk`; the previously built APK does not contain it until rebuilt.
 * v1.0.1 fixes on-device voice input on Android 11+ (see Troubleshooting below); it installs as an update over v1.0.0 (same signing key).
 
 ---
@@ -209,14 +214,18 @@ timeout 180 node build/cdp_test.mjs "file://$PWD/app/src/main/assets/index.html"
 timeout 120 node build/cdp_native_voice_test.mjs "file://$PWD/app/src/main/assets/index.html"
 # → === NATIVE VOICE BRIDGE: 17/17 passed, 0 failed ===
 
-# 7) Live app ↔ backend integration (needs uvicorn running on :8765, see backend/README §1)
+# 7) Live Class teacher-on-camera E2E (66 checks)
+timeout 120 node build/cdp_live_test.mjs "file://$PWD/app/src/main/assets/index.html"
+# → === LIVE CLASS E2E: 66/66 passed ===
+
+# 8) Live app ↔ backend integration (needs uvicorn running on :8765, see backend/README §1)
 node build/cdp_backend_test.mjs "file://$PWD/app/src/main/assets/index.html" http://127.0.0.1:8765
 # → === BACKEND INTEGRATION: 19/19 passed, 0 failed ===
 ```
 
 (The `build/pydeps` folder is the build machine's vendored Python dependencies; on any normal machine run `pip install -r backend/requirements.txt` instead.)
 
-Visual QA screenshots (phone frame 412×915, light + dark) are in `build/shots/`.
+Visual QA screenshots (phone frame 412×915, light + dark) are in `build/shots/`, with Live Class screenshots in `build/live_shots/`.
 
 ---
 
@@ -225,6 +234,7 @@ Visual QA screenshots (phone frame 412×915, light + dark) are in `build/shots/`
 * **No `.aab`** was produced: the build environment has no Android Studio/Gradle/`bundletool`. The deliverable is a release-signed universal **APK** (suitable for direct install/sideload; Play Console upload can generate an AAB from an Android Studio project or bundletool later).
 * **No Kotlin/Jetpack Compose.** The Android layer is a native Java `WebView` shell with native Java TTS/SpeechRecognizer bridges; UI is HTML/CSS/JS. It is clean-room original code, not generated from Android Studio templates.
 * **Not installed on a physical device/emulator here.** Verification was: APK structure (`aapt2 dump badging`), v2/v3 signature verification, 4-byte alignment check, embedded-asset byte comparison, and headless-Chromium E2E of the exact same assets with the `window.Android` bridge simulated. Real TTS voice availability/quality, SpeechRecognizer behaviour and microphone permission flows vary by phone and were not exercised on hardware.
+* **Live Class teacher is an animated on-device avatar, not a live human video feed.** The screen is styled like a live camera call (teacher on stage, LIVE badge, timer, self tile, live captions, mic/end controls) and is driven by the same on-device TTS, SpeechRecognizer and rule-based grammar engine; no recorded video or person is streamed, and no camera/video permission is used.
 * **Voice & pronunciation scoring** depend entirely on the device's TTS/SpeechRecognizer engines. Pronunciation/fluency values are clearly-labelled estimates from ASR word matching, not phonetic analysis. The v1.0.1 manifest `<queries>`/system-fallback fix is verified by compilation, APK manifest dump (`aapt2 dump xmltree`), and the simulated native-bridge test, but was not run on physical phone hardware here.
 * **Google Sign-In, Mobile OTP, Play Billing, FCM reminders** are not connected to live external services: OTP is dev-returned (`DEBUG_OTP`), demo subscription verification is a gated demo path (real Play verification code is present but untested against Google), Google auth verifies via tokeninfo when `GOOGLE_CLIENT_ID` is configured (not exercised with a real Google token). In-app reminders work while the app is open; no push notifications are sent.
 * **PostgreSQL path** shares the same SQL as SQLite and `schema.sql` / `docker-compose.yml` are provided, but all automated tests ran against SQLite on this machine (no live PostgreSQL server / `psycopg` driver here). Docker files were not executed here.

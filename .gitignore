@@ -7,6 +7,8 @@ bin/*.jks
 build/pydeps/
 build/chrome_test_prof/
 build/chrome_backend_prof/
+build/chrome_live_prof/
+build/chrome_live_shot_prof/
 build/classes/
 build/dex/
 build/res.zip

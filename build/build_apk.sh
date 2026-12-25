@@ -24,8 +24,8 @@ fi
 
 echo "== 1/7 Assemble web app (js parts -> assets/app.js) =="
 cat build/js_parts/p1.js build/js_parts/p2.js build/js_parts/p3.js \
-    build/js_parts/p4.js build/js_parts/p5.js build/js_parts/p6.js \
-    > app/src/main/assets/app.js
+    build/js_parts/p4.js build/js_parts/p5.js build/js_parts/p7.js \
+    build/js_parts/p6.js > app/src/main/assets/app.js
 if command -v node >/dev/null 2>&1; then node --check app/src/main/assets/app.js; fi
 
 echo "== 2/7 Compile Java sources =="

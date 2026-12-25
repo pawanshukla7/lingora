@@ -328,6 +328,8 @@ function toggleMute() {
   voice.muted = !voice.muted;
   const mb = $('#btnMute');
   if (mb) { mb.textContent = voice.muted ? '🔇' : '🔊'; mb.classList.toggle('off', voice.muted); }
+  const lm = $('#liveMute');
+  if (lm) { lm.textContent = voice.muted ? '🔇' : '🔊'; lm.classList.toggle('off', voice.muted); }
   if (voice.muted) stopButtonSpeech();
   toast(voice.muted ? 'Teacher voice muted — text only' : 'Teacher voice on');
   haptic(8);
@@ -359,9 +361,10 @@ function saveBackendUrl() {
 
 function onDocumentClick(e) {
   // Segmented controls & small action buttons
-  const actionEl = e.target.closest('[data-cc],[data-say],[data-plan],[data-vocab-act],[data-teacher],[data-mod],#btnStartModule');
+  const actionEl = e.target.closest('[data-cc],[data-say],[data-plan],[data-vocab-act],[data-teacher],[data-mod],[data-live],#btnStartModule');
   if (actionEl) {
     if (actionEl.id === 'btnStartModule') { startTalk(actionEl.dataset.mod); return; }
+    if (actionEl.dataset.live) { handleLiveAction(actionEl.dataset.live, actionEl); return; }
     if (actionEl.dataset.cc) { handleCC(actionEl); return; }
     if (actionEl.dataset.say !== undefined) { speak(actionEl.dataset.say, { force: true }); return; }
     if (actionEl.dataset.plan) { handlePlanAction(actionEl.dataset.plan); return; }
@@ -491,6 +494,8 @@ function bindInputs() {
   if (rm) rm.addEventListener('change', () => { const st = state(); st.settings.reminder = !!rm.checked; saveState(); });
   const ti = $('#typeInput');
   if (ti) ti.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); sendTyped(); } });
+  const li = $('#liveInput');
+  if (li) li.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); sendLiveTyped(); } });
   const ci = $('#corrInput');
   if (ci) ci.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); runQuickAnalyze(ci.value); } });
 }

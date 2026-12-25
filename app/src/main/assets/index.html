@@ -88,8 +88,19 @@
           </div>
           <div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1">
             <button class="btn purple" id="btnStartSpeaking">🎤 Start Speaking</button>
+            <button class="btn live-btn" id="btnLiveClass" data-live="join">🔴 Live Class</button>
             <button class="btn ghost" id="btnChangeTeacher" style="color:#fff;border-color:rgba(255,255,255,.55)">Switch teacher</button>
           </div>
+        </div>
+
+        <div class="live-card" id="liveCard" data-live="join" role="button" tabindex="0">
+          <div class="live-card-thumb" id="liveCardAvatar"></div>
+          <div class="live-card-body">
+            <span class="live-badge small"><i></i>LIVE CLASS</span>
+            <b id="liveCardTitle">Teacher on Camera</b>
+            <span class="live-card-sub" id="liveCardSub">AI teacher on camera · guided live lesson</span>
+          </div>
+          <span class="live-card-go">Join ›</span>
         </div>
 
         <div class="grid4" style="margin-bottom:14px">
@@ -107,6 +118,11 @@
 
         <div class="section-title">Quick Actions</div>
         <div class="card" style="padding:6px 14px">
+          <div class="list-item" id="qaLive" data-live="join" role="button">
+            <div class="ic">🔴</div>
+            <div class="tx"><b>Live Class — Teacher on Camera</b><span id="qaLiveSub">Join today's guided live lesson</span></div>
+            <span style="color:var(--muted)">›</span>
+          </div>
           <div class="list-item" id="qaCorrections" role="button">
             <div class="ic">📝</div>
             <div class="tx"><b>Grammar Correction Review</b><span id="qaCorrectionsSub">Review your latest corrections</span></div>
@@ -183,6 +199,80 @@
             </button>
           </div>
           <div class="hint-line" id="talkHint">Tap the microphone to speak or type below · Tap end to finish the session</div>
+        </div>
+      </section>
+
+      <!-- ---------- LIVE CLASS (AI TEACHER ON CAMERA) ---------- -->
+      <section id="scr-live" class="screen hidden">
+        <div class="live-stage" id="liveStage">
+          <div class="live-bg" aria-hidden="true"></div>
+          <div class="live-topbar">
+            <span class="live-badge"><i></i>LIVE</span>
+            <span class="live-timer" id="liveTimer">00:00</span>
+          </div>
+          <span class="live-status-pill" id="liveStatus">Connecting…</span>
+          <div class="live-teacher-wrap">
+            <span class="live-teacher-halo" aria-hidden="true"></span>
+            <div class="avatar live-avatar" id="liveAvatar"></div>
+          </div>
+          <div class="live-nameplate">
+            <b id="liveTeacherName">Alex</b>
+            <span id="liveTeacherRole">AI Teacher · Live Class</span>
+          </div>
+          <div class="live-self" id="liveSelf">
+            <span class="live-self-ic">🎓</span>
+            <small>You</small>
+          </div>
+          <div class="live-ended-overlay hidden" id="liveEndedOverlay">
+            <div class="leo-ic">🎉</div>
+            <b id="liveEndedTitle">Class Complete</b>
+            <span id="liveEndedSub">Great work today!</span>
+          </div>
+        </div>
+
+        <div class="live-caption" id="liveCaption">
+          <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="live-cap-body">
+            <span class="live-cap-who" id="liveCapWho">Alex</span>
+            <p class="live-cap-text" id="liveCapText">Joining live class…</p>
+          </div>
+        </div>
+        <div class="live-you hidden" id="liveYou"></div>
+
+        <div class="card live-board-card">
+          <div class="live-board-head">
+            <div>
+              <span class="pill purple">Today's Live Class</span>
+              <h3 id="liveLessonTitle">Live Class</h3>
+            </div>
+            <span class="live-step-count" id="liveStepCount">1 / 8</span>
+          </div>
+          <p id="liveLessonGoal"></p>
+          <div class="progress-line live-progress"><i id="liveProgress" style="width:0%"></i></div>
+          <div id="livePhrases"></div>
+        </div>
+
+        <div id="liveFeed"></div>
+        <div id="liveSummary"></div>
+
+        <div class="live-controls" id="liveControls">
+          <button type="button" class="btn block hidden" id="liveNextBtn" data-live="continue">Continue lesson ▸</button>
+          <div class="type-row live-type-row">
+            <input id="liveInput" type="text" placeholder="Listen to the teacher…" autocomplete="off" disabled>
+            <button id="liveSend" data-live="send" disabled>Send</button>
+          </div>
+          <div class="live-action-row">
+            <button class="icon-btn" id="liveMute" data-live="mute" title="Mute teacher voice">🔊</button>
+            <div class="mic-pulse" id="liveMicWrap">
+              <button class="mic-btn" id="liveMic" data-live="mic" title="Tap to speak">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+              </button>
+            </div>
+            <button class="icon-btn end" id="liveEnd" data-live="end" title="End live class">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14c4-4.5 12-4.5 16 0l-2.5 2.5c-.8.8-2 .9-2.9.3l-1.4-1a8.6 8.6 0 0 0-2.4 0l-1.4 1c-.9.6-2.1.5-2.9-.3L4 14Z" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+          <div class="hint-line" id="liveHint">Joining live class…</div>
         </div>
       </section>
 

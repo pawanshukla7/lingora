@@ -216,6 +216,7 @@ function renderHome() {
   if (cs) cs.textContent = st.history.corrections.length ? `${st.history.corrections.length} correction${st.history.corrections.length > 1 ? 's' : ''} saved · review anytime` : 'Analyze a sentence and review corrections';
   const vs = $('#qaVocabSub');
   if (vs) vs.textContent = `${vocabMasteredCount()} of ${VOCAB.length} words mastered`;
+  renderLiveCard();
   updateTopBar();
 }
 

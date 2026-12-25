@@ -301,6 +301,8 @@ function estimateSpeechMs(text) {
 }
 function markSpeaking(on) {
   $$('.avatar').forEach(el => el.classList.toggle('speaking', !!on));
+  const ls = $('#liveStage');
+  if (ls) ls.classList.toggle('teacher-speaking', !!on);
 }
 function finishSpeak() {
   if (voice.speakTimer) { clearTimeout(voice.speakTimer); voice.speakTimer = null; }
@@ -591,15 +593,18 @@ function initVoice() {
    NAVIGATION
    ============================================================================ */
 let currentScreen = 'home';
-const SCREEN_IDS = ['scr-auth', 'scr-assess', 'scr-home', 'scr-teacher', 'scr-talk', 'scr-correction', 'scr-vocab', 'scr-progress', 'scr-settings', 'scr-module'];
-const NAV_TABS = { 'scr-home': 'home', 'scr-talk': 'talk', 'scr-progress': 'progress', 'scr-vocab': 'vocab', 'scr-settings': 'settings', 'scr-teacher': 'home' };
+const SCREEN_IDS = ['scr-auth', 'scr-assess', 'scr-home', 'scr-teacher', 'scr-talk', 'scr-live', 'scr-correction', 'scr-vocab', 'scr-progress', 'scr-settings', 'scr-module'];
+const NAV_TABS = { 'scr-home': 'home', 'scr-talk': 'talk', 'scr-live': 'home', 'scr-progress': 'progress', 'scr-vocab': 'vocab', 'scr-settings': 'settings', 'scr-teacher': 'home' };
 
 function showScreen(id, opts = {}) {
   const prev = currentScreen;
   if (prev === 'scr-talk' && id !== 'scr-talk' && !opts.keepTalk) {
     leaveTalk();
   }
-  if (prev !== id && id !== 'scr-talk') {
+  if (prev === 'scr-live' && id !== 'scr-live' && !opts.keepLive) {
+    leaveLiveClass();
+  }
+  if (prev !== id && id !== 'scr-talk' && id !== 'scr-live') {
     stopButtonSpeech();
   }
   currentScreen = id;
@@ -630,6 +635,7 @@ function goHome() { renderHome(); showScreen('scr-home'); }
 
 /* Hardware back handling. Return true if handled. */
 function handleHardwareBack() {
+  if (currentScreen === 'scr-live') { liveBack(); return true; }
   if (currentScreen === 'scr-talk') { endConversationFlow(); return true; }
   if (currentScreen === 'scr-teacher' || currentScreen === 'scr-correction' || currentScreen === 'scr-module') { goHome(); return true; }
   if (currentScreen === 'scr-vocab' || currentScreen === 'scr-progress' || currentScreen === 'scr-settings') { goHome(); return true; }
