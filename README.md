@@ -30,7 +30,7 @@ This folder contains everything:
 2. Open it; allow "Install unknown apps" for the file manager/browser if asked.
 3. Launch **LINGORA AI**. No account or internet is needed for the core app.
 4. When you tap the microphone the first time, allow microphone permission.
-5. Already installed v1.0.0? Just open the v1.0.1 APK and tap **Update** (same signing key, versionCode 2); your local progress is kept.
+5. Already installed an earlier build? Uninstall it first, then install this v1.0.1 APK: it is signed with the current local release key, so Android will not accept it as an in-place update over older builds.
 
 ### Troubleshooting: "Speech recognition is not available on this device" (fixed in v1.0.1)
 
@@ -129,13 +129,13 @@ Output: `bin/LingoraAI-v1.0.1.apk`. `LINGORA_KS_PASS` is required: it is used to
 ### Release signing
 
 * Keystore: `bin/lingora-release.keystore` — **local only and git-ignored**; it is not part of the public repository. Alias `lingora`; the password is read from the `LINGORA_KS_PASS` environment variable.
-* Certificate DN `CN=LINGORA AI, OU=Mobile, O=LINGORA, L=New Delhi, ST=Delhi, C=IN`, RSA 2048, SHA-256 `e080527cb7b1b12c17eaa0ccd6384ce374666d2e240fb1c2fed14b815b3ed422`.
+* Certificate DN `CN=LINGORA AI, OU=Mobile, O=LINGORA, L=New Delhi, ST=Delhi, C=IN`, RSA 2048, SHA-256 `f3480ab644a3af84210a20630e16146dae02acb1d2beef37fd62b1840baa6e91`.
 * **Back up this keystore and password outside the repo.** Android only accepts updates signed with the same key, and Play Console requires it. The APK in `bin/` is signed with the maintainer's local key.
 * Builds from a fresh clone generate their own new keystore (with the password you pass in `LINGORA_KS_PASS`) and therefore produce a differently signed APK.
 * Signatures verified on the delivered APK: APK Signature Scheme **v2** and **v3** (v1 JAR signing is not applied because minSdk ≥ 24; this is expected and valid).
-* Current APK: **v1.0.1** (versionCode 2), 107,434 bytes, SHA-256 `b3ddc0c6ac1f8027e799ccbe20aab5a0358e661999ba075b96c20520f27f750e`.
-* **Live Class source note:** the Live Class feature is included in `app/src/main/assets/{index.html,styles.css,app.js}` and `build/js_parts/p7.js`. Rebuild and sign the APK with the command above (providing `LINGORA_KS_PASS`) to package it into `bin/LingoraAI-v1.0.1.apk`; the previously built APK does not contain it until rebuilt.
-* v1.0.1 fixes on-device voice input on Android 11+ (see Troubleshooting below); it installs as an update over v1.0.0 (same signing key).
+* Current APK: **v1.0.1** (versionCode 2), 119,722 bytes, SHA-256 `19c2d98d1369dda818b844412cfdb4f2a875333b8f59186e8920685085c461eb`.
+* **Live Class note:** the Live Class feature is included in `app/src/main/assets/{index.html,styles.css,app.js}` and `build/js_parts/p7.js`, and is packaged in the signed `bin/LingoraAI-v1.0.1.apk` (rebuilt 2026-12-25).
+* v1.0.1 fixes on-device voice input on Android 11+ (see Troubleshooting below). Because this rebuild uses a new local signing key, install it as a fresh install (uninstall older versions first); it will not install as an in-place update over v1.0.0 or earlier builds.
 
 ---
 
